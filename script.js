@@ -32,6 +32,15 @@ const PLANS = Object.freeze({
   }
 });
 
+const CHANGELOG = document.querySelector(".app-updates")
+
+CHANGELOG.addEventListener("mouseenter", () => {
+  CHANGELOG.textContent = "Check out what's new!";
+  CHANGELOG.addEventListener ("mouseleave", () => {
+      CHANGELOG.textContent = "Dev ChangeLog";
+  })
+})
+
 const CONFIG = {
   /* ---- Custom goal ---- */
   PROMPT_TEXT:    'How many push-ups is your custom goal?',
@@ -952,5 +961,7 @@ async function init() {
 // The AI libraries are loaded immediately before this file, and all page
 // elements are parsed before DOMContentLoaded fires.
 document.addEventListener('DOMContentLoaded', init);
+
+
 
 

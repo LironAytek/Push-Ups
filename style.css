@@ -53,12 +53,18 @@ button {
 }
 
 .app-updates {
-  padding: 0;
-  margin: 0;
   display: flex;
   justify-content: start;
   position: absolute;
   font-size: 0.8em;
+  text-decoration: none;
+  color: var(--color-text);
+  transition: all 0.3s ease-in-out;
+}
+
+.app-updates:hover {
+  transform: scale(1.1);
+  color: var(--color-accent);
 }
 
 /* .app-github {
