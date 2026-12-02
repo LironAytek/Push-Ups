@@ -50,21 +50,21 @@ button {
 .app-header {
   width: 100%;
   text-align: center;
+  padding-bottom: 2%;
 }
 
 .app-updates {
   display: flex;
   justify-content: start;
   position: absolute;
-  font-size: 0.8em;
   text-decoration: none;
-  color: var(--color-text);
   transition: all 0.3s ease-in-out;
+  width: 70px;
+  height: 65px;
 }
 
 .app-updates:hover {
   transform: scale(1.1);
-  color: var(--color-accent);
 }
 
 /* .app-github {
@@ -735,10 +735,15 @@ body[data-plan="hard"] {
   font-size: 1.2em;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 500px) {
   .app {
     gap: 12px;
     padding: 12px 11px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .app-updates {
+    width: 35px;
+    height: 30px;
   }
 
   .plan-grid {
