@@ -52,6 +52,21 @@ button {
   text-align: center;
 }
 
+.app-updates {
+  padding: 0;
+  margin: 0;
+  display: flex;
+  justify-content: start;
+  position: absolute;
+  font-size: 0.8em;
+}
+
+/* .app-github {
+  display: flex;
+  justify-content: end;
+  font-size: 0.8em;
+} */
+
 .app-title {
   font-size: clamp(1.45rem, 4.6vw, 2rem);
   line-height: 1.15;
@@ -127,7 +142,7 @@ button {
   background-size: cover;
   background-repeat: no-repeat;
   backdrop-filter: blur(2px);
-	opacity: 0.80;
+  opacity: 0.80;
 }
 
 .camera-message.is-countdown {
@@ -315,11 +330,15 @@ body.is-goal-reached .progress-bar {
 }
 
 @keyframes blink {
-  to { opacity: 0; }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes bump {
-  50% { transform: scale(1.16); }
+  50% {
+    transform: scale(1.16);
+  }
 }
 
 /* Compact two-column layout for a phone held in landscape. The camera gets
@@ -344,12 +363,30 @@ body.is-goal-reached .progress-bar {
     gap: 8px 22px;
   }
 
-  .app-header { grid-area: header; }
-  .camera-card { grid-area: camera; align-self: center; }
-  .counter-card { grid-area: counter; }
-  .controls { grid-area: controls; }
-  .app-footer { grid-area: footer; }
-  .copyright { grid-area: copyright; }
+  .app-header {
+    grid-area: header;
+  }
+
+  .camera-card {
+    grid-area: camera;
+    align-self: center;
+  }
+
+  .counter-card {
+    grid-area: counter;
+  }
+
+  .controls {
+    grid-area: controls;
+  }
+
+  .app-footer {
+    grid-area: footer;
+  }
+
+  .copyright {
+    grid-area: copyright;
+  }
 
   .camera-square {
     width: min(100%, 104svh);
@@ -357,23 +394,59 @@ body.is-goal-reached .progress-bar {
     aspect-ratio: 4 / 3;
   }
 
-  .camera-guidance { font-size: .76rem; }
-  .app-title { font-size: clamp(1.2rem, 3vw, 1.7rem); }
-  .app-subtitle { font-size: .82rem; }
-  .counter-count { font-size: clamp(3rem, 10svh, 4.5rem); }
-  .progress { margin: 8px 0; }
-  .btn { min-height: 42px; padding: 9px 10px; font-size: .88rem; }
-  .copyright { padding: 0; }
+  .camera-guidance {
+    font-size: .76rem;
+  }
+
+  .app-title {
+    font-size: clamp(1.2rem, 3vw, 1.7rem);
+  }
+
+  .app-subtitle {
+    font-size: .82rem;
+  }
+
+  .counter-count {
+    font-size: clamp(3rem, 10svh, 4.5rem);
+  }
+
+  .progress {
+    margin: 8px 0;
+  }
+
+  .btn {
+    min-height: 42px;
+    padding: 9px 10px;
+    font-size: .88rem;
+  }
+
+  .copyright {
+    padding: 0;
+  }
 }
 
 @media (max-width: 360px) {
-  .app { padding: 10px; gap: 12px; }
-  .camera-square { border-radius: 14px; }
-  .btn { min-height: 45px; padding-inline: 8px; font-size: .88rem; }
+  .app {
+    padding: 10px;
+    gap: 12px;
+  }
+
+  .camera-square {
+    border-radius: 14px;
+  }
+
+  .btn {
+    min-height: 45px;
+    padding-inline: 8px;
+    font-size: .88rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
@@ -700,6 +773,7 @@ body[data-plan="hard"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .plan-card,
   .btn {
     transition: none;
