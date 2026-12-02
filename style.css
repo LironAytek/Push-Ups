@@ -380,3 +380,338 @@ body.is-goal-reached .progress-bar {
     transition-duration: .01ms !important;
   }
 }
+
+/* ==================================================================
+   WORKOUT PLANS + LIVE UP/DOWN FEEDBACK
+   ================================================================== */
+body[data-plan="easy"] {
+  --color-accent: #3ddc84;
+  --color-accent-ink: #06210f;
+}
+
+body[data-plan="normal"] {
+  --color-accent: #ff9b43;
+  --color-accent-ink: #2d1600;
+}
+
+body[data-plan="hard"] {
+  --color-accent: #ff5964;
+  --color-accent-ink: #31070b;
+}
+
+.plan-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.section-heading h2 {
+  font-size: 1.02rem;
+  letter-spacing: -.02em;
+}
+
+.plan-summary {
+  color: var(--color-muted);
+  font-size: .76rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.plan-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.plan-card {
+  min-width: 0;
+  min-height: 122px;
+  padding: 11px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #252c36, #1c222a);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+
+.plan-card:hover {
+  transform: translateY(-1px);
+}
+
+.plan-card:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, .45);
+  outline-offset: 2px;
+}
+
+.plan-card-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.plan-name {
+  font-size: .91rem;
+  font-weight: 800;
+}
+
+.plan-tag {
+  color: var(--color-muted);
+  font-size: .58rem;
+  text-transform: uppercase;
+  letter-spacing: .045em;
+}
+
+.plan-range {
+  font-size: clamp(1.12rem, 4.1vw, 1.55rem);
+  line-height: 1.1;
+  letter-spacing: -.055em;
+  white-space: nowrap;
+}
+
+.plan-detail,
+.plan-rest {
+  color: var(--color-muted);
+  font-size: .68rem;
+  line-height: 1.25;
+}
+
+.plan-rest {
+  margin-top: auto;
+  font-weight: 750;
+}
+
+.plan-easy.is-selected {
+  border-color: #3ddc84;
+  background: linear-gradient(145deg, rgba(61, 220, 132, .18), rgba(30, 35, 43, .98));
+  box-shadow: 0 0 0 1px rgba(61, 220, 132, .18), 0 8px 24px rgba(61, 220, 132, .08);
+}
+
+.plan-normal.is-selected {
+  border-color: #ff9b43;
+  background: linear-gradient(145deg, rgba(255, 155, 67, .18), rgba(30, 35, 43, .98));
+  box-shadow: 0 0 0 1px rgba(255, 155, 67, .18), 0 8px 24px rgba(255, 155, 67, .08);
+}
+
+.plan-hard.is-selected {
+  border-color: #ff5964;
+  background: linear-gradient(145deg, rgba(255, 89, 100, .18), rgba(30, 35, 43, .98));
+  box-shadow: 0 0 0 1px rgba(255, 89, 100, .18), 0 8px 24px rgba(255, 89, 100, .08);
+}
+
+.plan-description {
+  color: var(--color-muted);
+  font-size: .75rem;
+  line-height: 1.35;
+}
+
+.pose-indicator {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  padding: 7px 11px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 999px;
+  background: rgba(9, 13, 17, .76);
+  color: #f5bd4f;
+  font-size: .7rem;
+  font-weight: 850;
+  letter-spacing: .055em;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.pose-indicator[data-state="up"] {
+  color: #3ddc84;
+  border-color: rgba(61, 220, 132, .65);
+}
+
+.pose-indicator[data-state="down"] {
+  color: #ff5964;
+  border-color: rgba(255, 89, 100, .72);
+}
+
+.camera-legend {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  color: var(--color-muted);
+  font-size: .76rem;
+}
+
+.camera-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  border-radius: 50%;
+  box-shadow: 0 0 9px currentColor;
+}
+
+.legend-up {
+  color: #3ddc84;
+  background: #3ddc84;
+}
+
+.legend-down {
+  color: #ff5964;
+  background: #ff5964;
+}
+
+.set-progress {
+  margin-bottom: 3px;
+  color: var(--color-accent);
+  font-size: .9rem;
+  font-weight: 750;
+  letter-spacing: .01em;
+}
+
+.total-label {
+  margin-top: 3px;
+  color: var(--color-muted);
+  font-size: .65rem;
+  font-weight: 750;
+  letter-spacing: .14em;
+}
+
+.rest-panel {
+  width: 100%;
+  max-width: 680px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
+  border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 17%, #1e232b), #1e232b 70%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .2);
+}
+
+.rest-kicker {
+  color: var(--color-accent);
+  font-size: .66rem;
+  font-weight: 850;
+  letter-spacing: .13em;
+}
+
+.rest-copy h2 {
+  margin: 2px 0 3px;
+  font-size: 1.2rem;
+}
+
+.rest-copy p {
+  color: var(--color-muted);
+  font-size: .82rem;
+}
+
+.rest-timer {
+  color: var(--color-accent);
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.05em;
+}
+
+.skip-rest-btn {
+  grid-column: 1 / -1;
+  min-height: 52px;
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 900;
+  font-size: 1rem;
+}
+
+.skip-rest-btn span {
+  margin-left: 5px;
+  font-size: 1.2em;
+}
+
+@media (max-width: 420px) {
+  .app {
+    gap: 12px;
+    padding: 12px 11px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .plan-grid {
+    gap: 6px;
+  }
+
+  .plan-card {
+    min-height: 115px;
+    padding: 9px 7px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+
+  .plan-name {
+    font-size: .83rem;
+  }
+
+  .plan-tag {
+    font-size: .52rem;
+  }
+
+  .plan-detail,
+  .plan-rest {
+    font-size: .62rem;
+  }
+
+  .plan-summary {
+    font-size: .68rem;
+  }
+
+  .camera-square {
+    width: 100%;
+  }
+
+  .rest-panel {
+    padding: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-card,
+  .btn {
+    transition: none;
+  }
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 82%, white), var(--color-accent));
+  color: var(--color-accent-ink);
+}
+
+.progress-bar {
+  background: var(--color-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-accent) 45%, transparent);
+}

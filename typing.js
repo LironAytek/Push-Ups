@@ -10,7 +10,7 @@
 
 // ---------- Setting (edit this) ----------
 
-const TYPE_SPEED_MS = 35;   // pause between letters (smaller = faster)
+const TYPE_SPEED_MS = 50;   // pause between letters (smaller = faster)
 
 
 // ---------- Start ----------

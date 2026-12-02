@@ -9,8 +9,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
-  <link rel="manifest" href="assets/site.webmanifest">
-  <script src="script.js"></script>
+  <link rel="manifest" href="site.webmanifest">
 </head>
 <body>
   <canvas id="js-confetti" class="confetti-canvas" aria-hidden="true"></canvas>
@@ -18,8 +17,36 @@
   <main class="app">
     <header class="app-header">
       <h1 class="app-title typing">Push-Up Counter</h1>
-      <p class="app-subtitle typed">Keep your phone upright. Front and side camera views are supported.</p>
+      <p class="app-subtitle typed">Choose a plan, set your phone upright, and start moving.</p>
     </header>
+
+    <section class="plan-section" aria-label="Workout plans">
+      <div class="section-heading">
+        <h2>Choose your plan</h2>
+        <span class="plan-summary" id="js-plan-summary">Easy · 3 sets · 30 sec rest</span>
+      </div>
+      <div class="plan-grid" role="group" aria-label="Select difficulty">
+        <button class="plan-card plan-easy is-selected" type="button" data-plan="easy" aria-pressed="true">
+          <span class="plan-card-heading"><span class="plan-name">Easy</span><span class="plan-tag">Beginner</span></span>
+          <strong class="plan-range">10 → 30</strong>
+          <span class="plan-detail">3 sets · +10 reps</span>
+          <span class="plan-rest">30 sec rest</span>
+        </button>
+        <button class="plan-card plan-normal" type="button" data-plan="normal" aria-pressed="false">
+          <span class="plan-card-heading"><span class="plan-name">Normal</span><span class="plan-tag">Medium</span></span>
+          <strong class="plan-range">30 → 70</strong>
+          <span class="plan-detail">5 sets · +10 reps</span>
+          <span class="plan-rest">25 sec rest</span>
+        </button>
+        <button class="plan-card plan-hard" type="button" data-plan="hard" aria-pressed="false">
+          <span class="plan-card-heading"><span class="plan-name">Hard</span><span class="plan-tag">Advanced</span></span>
+          <strong class="plan-range">40 → 100</strong>
+          <span class="plan-detail">7 sets · +10 reps</span>
+          <span class="plan-rest">20 sec rest</span>
+        </button>
+      </div>
+      <p class="plan-description" id="js-plan-description">Sets: 10 → 20 → 30 reps. Rest 30 seconds between sets.</p>
+    </section>
 
     <section class="camera-card" aria-label="Live camera preview">
       <div class="camera-square">
@@ -27,18 +54,35 @@
           <video id="js-video" playsinline muted autoplay aria-label="Live camera feed"></video>
           <canvas id="js-overlay" aria-hidden="true"></canvas>
         </div>
+        <div class="pose-indicator" id="js-pose-indicator" data-state="neutral" aria-live="polite">READY · TRACKING</div>
         <div class="camera-message" id="js-message" role="status" aria-live="polite">Loading...</div>
+      </div>
+      <div class="camera-legend" aria-label="Skeleton color guide">
+        <span><i class="legend-dot legend-up"></i> Green = UP</span>
+        <span><i class="legend-dot legend-down"></i> Red = DOWN</span>
       </div>
       <p class="camera-guidance">Place the phone in front of you or at your side. Keep your shoulders, elbows and wrists visible.</p>
     </section>
 
+    <section class="rest-panel is-hidden" id="js-rest-panel" aria-live="polite" aria-label="Rest between sets">
+      <div class="rest-copy">
+        <span class="rest-kicker">SET COMPLETE</span>
+        <h2>Take a breather</h2>
+        <p id="js-rest-next-set">Next: Set 2 · 20 reps</p>
+      </div>
+      <div class="rest-timer" id="js-rest-timer">00:30</div>
+      <button class="btn skip-rest-btn" id="js-skip-rest" type="button">Skip Break <span aria-hidden="true">→</span></button>
+    </section>
+
     <section class="counter-card" aria-label="Push-up progress">
+      <p class="set-progress" id="js-set-progress">Set 1 of 3 · 0 / 10 reps</p>
       <div class="counter-numbers" aria-live="polite">
         <span class="counter-count" id="js-count">0</span>
         <span class="counter-sep">/</span>
-        <span class="counter-target" id="js-target">0</span>
+        <span class="counter-target" id="js-target">60</span>
       </div>
-      <div class="progress" role="progressbar" aria-label="Goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <p class="total-label">TOTAL REPS</p>
+      <div class="progress" role="progressbar" aria-label="Workout progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="progress-bar" id="js-progress-bar"></div>
       </div>
       <p class="status" id="js-status">Loading model...</p>
@@ -46,9 +90,9 @@
 
     <section class="controls" aria-label="Workout controls">
       <button class="btn btn-primary" id="js-start" disabled>Start</button>
-      <button class="btn" id="js-reset" type="button">Reset</button>
+      <button class="btn" id="js-reset" type="button">Reset workout</button>
       <button class="btn" id="js-switch-camera" type="button">Switch camera</button>
-      <button class="btn change" id="js-change-target" type="button">Change goal</button>
+      <button class="btn change" id="js-change-target" type="button">Custom goal</button>
     </section>
 
     <footer class="app-footer">
@@ -60,5 +104,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
   <script src="typing.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

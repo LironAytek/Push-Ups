@@ -1,37 +1,42 @@
 /* ==================================================================
-   FILE 3 OF 3 : script.js  (the logic of the app)
+   Push-Up Counter logic
    ------------------------------------------------------------------
-   What happens, in order:
-     1. Ask the user for the push-up goal (a prompt, BEFORE the page loads)
-     2. When the page is ready: load the AI pose model (MoveNet)
-     3. User presses "Start" -> camera opens -> short countdown
-     4. Every frame: find body points -> measure the ELBOW ANGLE
-     5. Elbow bends (DOWN) then straightens (UP) = 1 push-up counted
-     6. Update number, progress bar, beep/vibrate. Stop at the goal.
-
-   Sections:
-     A. CONFIG          <- the numbers you will most likely want to tweak
-     B. Goal prompt
-     C. State & element lookups
-     D. Small helpers
-     E. Camera
-     F. Pose detection loop
-     G. Push-up counting logic
-     H. Drawing the skeleton
-     I. UI updates
-     J. Buttons
-     K. Start-up
+   - MoveNet detects the user's pose through the camera.
+   - Elbow angles drive push-up counting and the green / red skeleton cue.
+   - Preset plans advance through rep ladders with timed rests and skip.
+   - A custom single-goal mode remains available.
    ================================================================== */
 
 
 /* ==================================================================
    A. CONFIG  -  change values here, no need to touch the rest
    ================================================================== */
+const PLANS = Object.freeze({
+  easy: {
+    name: 'Easy',
+    sets: [10, 10, 10],
+    restSeconds: 30,
+    description: 'Sets: 10 → 10 → 10 reps. Rest 30 seconds between sets.'
+  },
+  normal: {
+    name: 'Normal',
+    sets: [30, 10, 10, 10, 10],
+    restSeconds: 25,
+    description: 'Sets: 30 → 10 → 10 → 10 → 10 reps. Rest 25 seconds between sets.'
+  },
+  hard: {
+    name: 'Hard',
+    sets: [40, 10, 10, 10, 10, 10, 10],
+    restSeconds: 20,
+    description: 'Sets: 40 → 10 → 10 → 10 → 10 → 10 → 10 reps. Rest 20 seconds between sets.'
+  }
+});
+
 const CONFIG = {
-  /* ---- Goal prompt ---- */
-  PROMPT_TEXT:    'How many push-ups is your target?',
-  DEFAULT_TARGET: 20,     // pre-filled number in the prompt
-  MAX_TARGET:     500,    // highest number accepted
+  /* ---- Custom goal ---- */
+  PROMPT_TEXT:    'How many push-ups is your custom goal?',
+  DEFAULT_TARGET: 20,
+  MAX_TARGET:     500,
 
   /* ---- Counting sensitivity ---- */
   // Elbow angle in degrees: 180 = arm fully straight, ~90 = bent at a right angle.
@@ -102,13 +107,9 @@ function askForTarget() {
   let message = CONFIG.PROMPT_TEXT;
   while (true) {
     const answer = window.prompt(message, String(CONFIG.DEFAULT_TARGET));
-    // Cancel uses the default goal instead of repeatedly reopening the prompt.
-    if (answer === null) return CONFIG.DEFAULT_TARGET;
+    if (answer === null) return null;
     const number = Number.parseInt(answer, 10);
-    if (Number.isInteger(number) && number > 0 && number <= CONFIG.MAX_TARGET) {
-      return number;
-    }
-    // Cancel or invalid text: ask again (the goal is required).
+    if (Number.isInteger(number) && number > 0 && number <= CONFIG.MAX_TARGET) return number;
     message = 'Please enter a whole number between 1 and ' + CONFIG.MAX_TARGET + '.\n\n' + CONFIG.PROMPT_TEXT;
   }
 }
@@ -118,44 +119,60 @@ function askForTarget() {
    C. STATE & ELEMENT LOOKUPS
    ================================================================== */
 const state = {
-  target:      askForTarget(), // <- the prompt happens here
-  count:       0,
-  stage:       'unknown',      // 'unknown' | 'up' | 'down'
-  counting:    false,          // true only after the countdown, until goal
-  running:     false,          // camera + detection active
-  facing:      CONFIG.START_FACING,
-  detector:    null,
-  stream:      null,
-  rafId:       null,
-  session:     0,              // changes each Start/Stop (cancels old countdowns)
+  currentPlan: 'easy',
+  target: PLANS.easy.sets.reduce((sum, reps) => sum + reps, 0),
+  count: 0,
+  setCount: 0,
+  planSetIndex: 0,
+  stage: 'unknown',
+  poseDirection: 'neutral',
+  counting: false,
+  running: false,
+  resting: false,
+  facing: CONFIG.START_FACING,
+  detector: null,
+  stream: null,
+  rafId: null,
+  session: 0,
   angleBuffer: [],
   lastRepTime: 0,
-  wakeLock:    null,
-  audioCtx:    null,
+  wakeLock: null,
+  audioCtx: null,
   skeletonPairs: [],
   smoothedKeypoints: Object.create(null),
   confettiParticles: [],
   confettiFrame: null,
-  goalCelebrated: false
+  goalCelebrated: false,
+  restTimer: null,
+  restDeadline: 0
 };
 
 // Elements are looked up once the page is ready (see section K).
 const el = {};
 function findElements() {
-  el.stage    = document.getElementById('js-stage');
-  el.video    = document.getElementById('js-video');
-  el.canvas   = document.getElementById('js-overlay');
-  el.ctx      = el.canvas.getContext('2d');
-  el.message  = document.getElementById('js-message');
-  el.count    = document.getElementById('js-count');
-  el.target   = document.getElementById('js-target');
-  el.bar      = document.getElementById('js-progress-bar');
-  el.status   = document.getElementById('js-status');
-  el.debug    = document.getElementById('js-debug');
-  el.start    = document.getElementById('js-start');
-  el.reset    = document.getElementById('js-reset');
-  el.switchCam= document.getElementById('js-switch-camera');
-  el.change   = document.getElementById('js-change-target');
+  el.stage = document.getElementById('js-stage');
+  el.video = document.getElementById('js-video');
+  el.canvas = document.getElementById('js-overlay');
+  el.ctx = el.canvas.getContext('2d');
+  el.message = document.getElementById('js-message');
+  el.poseIndicator = document.getElementById('js-pose-indicator');
+  el.count = document.getElementById('js-count');
+  el.target = document.getElementById('js-target');
+  el.bar = document.getElementById('js-progress-bar');
+  el.setProgress = document.getElementById('js-set-progress');
+  el.status = document.getElementById('js-status');
+  el.debug = document.getElementById('js-debug');
+  el.start = document.getElementById('js-start');
+  el.reset = document.getElementById('js-reset');
+  el.switchCam = document.getElementById('js-switch-camera');
+  el.change = document.getElementById('js-change-target');
+  el.planSummary = document.getElementById('js-plan-summary');
+  el.planDescription = document.getElementById('js-plan-description');
+  el.planButtons = Array.from(document.querySelectorAll('[data-plan]'));
+  el.restPanel = document.getElementById('js-rest-panel');
+  el.restNextSet = document.getElementById('js-rest-next-set');
+  el.restTimer = document.getElementById('js-rest-timer');
+  el.skipRest = document.getElementById('js-skip-rest');
   el.confetti = document.getElementById('js-confetti');
   el.confettiCtx = el.confetti ? el.confetti.getContext('2d') : null;
 }
@@ -276,36 +293,52 @@ async function detectLoop() {
 }
 
 function handlePose(pose) {
-  drawSkeleton(pose);
-
   if (!pose) {
     state.angleBuffer = [];
+    state.poseDirection = 'neutral';
+    updatePoseIndicator();
+    drawSkeleton(null);
     if (state.counting) setStatus(CONFIG.TEXT.noBody);
     return;
   }
 
   const result = measureElbow(pose);
   if (!result) {
-    state.angleBuffer = [];
+    state.poseDirection = 'neutral';
+    updatePoseIndicator();
+    drawSkeleton(pose);
     if (state.counting) setStatus(CONFIG.TEXT.noArm);
     debug('angle: --');
     return;
   }
 
-  // Smooth the angle over the last few frames.
   state.angleBuffer.push(result.angle);
   if (state.angleBuffer.length > CONFIG.SMOOTHING_FRAMES) state.angleBuffer.shift();
-  const smooth = state.angleBuffer.reduce((s, v) => s + v, 0) / state.angleBuffer.length;
-  debug('angle: ' + Math.round(smooth) + '\u00B0  |  stage: ' + state.stage);
+  const smooth = state.angleBuffer.reduce((sum, value) => sum + value, 0) / state.angleBuffer.length;
+  updatePoseDirection(smooth);
+  drawSkeleton(pose);
+  debug('angle: ' + Math.round(smooth) + '\u00B0  |  stage: ' + state.stage + '  |  pose: ' + state.poseDirection);
 
   if (!state.counting) return;
-
-  if (CONFIG.REQUIRE_HORIZONTAL_BODY && !result.horizontal) {
-    setStatus(CONFIG.TEXT.notHorizontal);
-    return;
-  }
   setStatus(CONFIG.TEXT.counting);
   updateReps(smooth);
+}
+
+function updatePoseDirection(angle) {
+  if (angle <= CONFIG.DOWN_ANGLE) state.poseDirection = 'down';
+  else if (angle >= CONFIG.UP_ANGLE) state.poseDirection = 'up';
+  updatePoseIndicator();
+}
+
+function updatePoseIndicator() {
+  if (!el.poseIndicator) return;
+  const labels = {
+    up: 'UP · ARMS EXTENDED',
+    down: 'DOWN · BEND YOUR ARMS',
+    neutral: 'READY · TRACKING'
+  };
+  el.poseIndicator.dataset.state = state.poseDirection;
+  el.poseIndicator.textContent = labels[state.poseDirection] || labels.neutral;
 }
 
 
@@ -389,18 +422,102 @@ function updateReps(angle) {
 
 function registerRep() {
   state.count += 1;
+  state.setCount += 1;
   updateCounterUI(true);
   beep(880, 90);
   vibrate(60);
 
-  if (state.count >= state.target) {
+  if (state.currentPlan) {
+    const setTarget = PLANS[state.currentPlan].sets[state.planSetIndex];
+    if (state.setCount >= setTarget) completeCurrentSet();
+  } else if (state.count >= state.target) {
     goalReached();
   }
+}
+
+function completeCurrentSet() {
+  const plan = PLANS[state.currentPlan];
+  if (!plan) {
+    goalReached();
+    return;
+  }
+
+  if (state.planSetIndex >= plan.sets.length - 1) {
+    goalReached();
+    return;
+  }
+
+  state.counting = false;
+  state.planSetIndex += 1;
+  state.setCount = 0;
+  state.stage = 'unknown';
+  beginRest();
+  updateCounterUI(false);
+}
+
+function clearRestTimer() {
+  if (state.restTimer !== null) {
+    clearInterval(state.restTimer);
+    state.restTimer = null;
+  }
+}
+
+function formatTime(seconds) {
+  const safeSeconds = Math.max(0, Math.ceil(seconds));
+  return '00:' + String(safeSeconds).padStart(2, '0');
+}
+
+function beginRest() {
+  const plan = PLANS[state.currentPlan];
+  if (!plan || !state.running) return;
+
+  clearRestTimer();
+  state.resting = true;
+  state.counting = false;
+  state.restDeadline = Date.now() + plan.restSeconds * 1000;
+  el.restPanel.classList.remove('is-hidden');
+  el.restNextSet.textContent = 'Next: Set ' + (state.planSetIndex + 1) + ' · ' + plan.sets[state.planSetIndex] + ' reps';
+  el.restTimer.textContent = formatTime(plan.restSeconds);
+  setStatus('Set complete. Rest before the next set.');
+
+  const session = state.session;
+  state.restTimer = window.setInterval(() => {
+    if (session !== state.session || !state.resting) {
+      clearRestTimer();
+      return;
+    }
+    const remaining = Math.max(0, (state.restDeadline - Date.now()) / 1000);
+    el.restTimer.textContent = formatTime(remaining);
+    if (remaining <= 0) finishRest(session);
+  }, 200);
+}
+
+function finishRest(session = state.session) {
+  if (!state.resting || session !== state.session) return;
+  clearRestTimer();
+  state.resting = false;
+  el.restPanel.classList.add('is-hidden');
+  state.stage = 'unknown';
+  state.angleBuffer = [];
+
+  if (state.running) {
+    state.counting = true;
+    const plan = PLANS[state.currentPlan];
+    setStatus('Set ' + (state.planSetIndex + 1) + ' of ' + plan.sets.length + ' · Go!');
+  } else {
+    state.counting = false;
+    setStatus('Rest finished. Press Start when ready.');
+  }
+  updateCounterUI(false);
 }
 
 function goalReached() {
   if (state.goalCelebrated) return;
   state.goalCelebrated = true;
+  state.counting = false;
+  state.resting = false;
+  clearRestTimer();
+  if (el.restPanel) el.restPanel.classList.add('is-hidden');
   document.body.classList.add('is-goal-reached');
   setStatus(CONFIG.TEXT.goalReached);
   launchConfetti();
@@ -465,9 +582,11 @@ function drawSkeleton(pose) {
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
+  const poseColor = state.poseDirection === 'up' ? '#3ddc84'
+    : state.poseDirection === 'down' ? '#ff4d5e' : '#f5bd4f';
   ctx.lineWidth = CONFIG.SKELETON_LINE_WIDTH + 1;
-  ctx.strokeStyle = CONFIG.SKELETON_LINE_COLOR;
-  ctx.shadowColor = CONFIG.SKELETON_LINE_COLOR;
+  ctx.strokeStyle = poseColor;
+  ctx.shadowColor = poseColor;
   ctx.shadowBlur = 9;
 
   state.skeletonPairs.forEach(([i, j]) => {
@@ -490,10 +609,10 @@ function drawSkeleton(pose) {
     ctx.globalAlpha = clamp(point.score * 1.25, .35, 1);
     ctx.beginPath();
     ctx.arc(mapped.x, mapped.y, radius, 0, Math.PI * 2);
-    ctx.fillStyle = important ? '#ffffff' : '#d8fff0';
+    ctx.fillStyle = poseColor;
     ctx.fill();
     ctx.lineWidth = 1.8;
-    ctx.strokeStyle = CONFIG.SKELETON_LINE_COLOR;
+    ctx.strokeStyle = '#ffffff';
     ctx.stroke();
   });
   ctx.restore();
@@ -587,17 +706,46 @@ function launchConfetti() {
    J. UI UPDATES
    ================================================================== */
 function updateCounterUI(animate) {
-  el.count.textContent  = state.count;
+  el.count.textContent = state.count;
   el.target.textContent = state.target;
   const pct = clamp(state.count / state.target * 100, 0, 100);
   el.bar.style.width = pct + '%';
   const progress = el.bar.closest('.progress');
   if (progress) progress.setAttribute('aria-valuenow', String(Math.round(pct)));
 
-  if (animate) { // restart the little "pop" animation (see .bump in style.css)
+  if (state.currentPlan) {
+    const plan = PLANS[state.currentPlan];
+    const setTarget = plan.sets[state.planSetIndex];
+    el.setProgress.textContent = 'Set ' + (state.planSetIndex + 1) + ' of ' + plan.sets.length
+      + ' · ' + state.setCount + ' / ' + setTarget + ' reps';
+  } else {
+    el.setProgress.textContent = 'Custom goal · ' + state.count + ' / ' + state.target + ' reps';
+  }
+
+  if (animate) {
     el.count.classList.remove('bump');
     void el.count.offsetWidth;
     el.count.classList.add('bump');
+  }
+}
+
+function updatePlanUI() {
+  el.planButtons.forEach((button) => {
+    const selected = button.dataset.plan === state.currentPlan;
+    button.classList.toggle('is-selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+
+  if (state.currentPlan) {
+    const plan = PLANS[state.currentPlan];
+    const total = plan.sets.reduce((sum, reps) => sum + reps, 0);
+    el.planSummary.textContent = plan.name + ' · ' + plan.sets.length + ' sets · ' + plan.restSeconds + ' sec rest';
+    el.planDescription.textContent = plan.description + ' Total: ' + total + ' reps.';
+    document.body.dataset.plan = state.currentPlan;
+  } else {
+    el.planSummary.textContent = 'Custom goal';
+    el.planDescription.textContent = 'One continuous set · ' + state.target + ' total reps.';
+    document.body.dataset.plan = 'custom';
   }
 }
 
@@ -616,19 +764,21 @@ function hideMessage() { el.message.classList.add('is-hidden'); }
    K. BUTTONS
    ================================================================== */
 async function onStartStop() {
-  // ---- STOP ----
   if (state.running) {
     stopSession();
     setStatus(CONFIG.TEXT.stopped);
     return;
   }
 
-  // ---- START ----
+  if (state.count >= state.target) {
+    setStatus('Workout complete. Press Reset workout to start again.');
+    return;
+  }
+
   const session = ++state.session;
   el.start.disabled = true;
   showMessage(CONFIG.TEXT.openingCamera);
 
-  // Audio must be created from a button press (browser rule).
   if (!state.audioCtx && (window.AudioContext || window.webkitAudioContext)) {
     state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
@@ -646,48 +796,67 @@ async function onStartStop() {
   el.start.textContent = 'Stop';
   el.start.disabled = false;
   state.stage = 'unknown';
+  state.poseDirection = 'neutral';
   state.angleBuffer = [];
+  updatePoseIndicator();
   detectLoop();
 
-  // Countdown so the user can get into position.
   setStatus(CONFIG.TEXT.getReady);
   for (let i = CONFIG.START_DELAY_SECONDS; i > 0; i--) {
     showMessage(String(i), true);
     beep(520, 80);
     await sleep(1000);
-    if (session !== state.session) return; // user pressed Stop meanwhile
+    if (session !== state.session) return;
   }
   hideMessage();
 
-  if (state.count < state.target) {
+  if (state.count < state.target && !state.resting) {
     state.counting = true;
-    setStatus(CONFIG.TEXT.counting);
+    setStatus(state.currentPlan
+      ? 'Set ' + (state.planSetIndex + 1) + ' of ' + PLANS[state.currentPlan].sets.length + ' · Go!'
+      : CONFIG.TEXT.counting);
   }
 }
 
 function stopSession() {
-  state.session++;           // cancels a running countdown
+  state.session++;
   state.running = false;
   state.counting = false;
+  state.resting = false;
+  clearRestTimer();
+  if (el.restPanel) el.restPanel.classList.add('is-hidden');
   cancelAnimationFrame(state.rafId);
   stopCamera();
-  el.ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
+  if (el.ctx) el.ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
+  state.poseDirection = 'neutral';
+  updatePoseIndicator();
   el.start.textContent = 'Start';
   showMessage('Camera off');
 }
 
 function onReset() {
+  clearRestTimer();
+  state.resting = false;
+  if (el.restPanel) el.restPanel.classList.add('is-hidden');
   state.count = 0;
+  state.setCount = 0;
+  state.planSetIndex = 0;
   state.stage = 'unknown';
+  state.poseDirection = 'neutral';
   state.angleBuffer = [];
   state.lastRepTime = 0;
   state.goalCelebrated = false;
   state.smoothedKeypoints = Object.create(null);
   document.body.classList.remove('is-goal-reached');
+  updatePoseIndicator();
   updateCounterUI(false);
+
   if (state.running && !el.message.classList.contains('is-countdown')) {
     state.counting = true;
-    setStatus(CONFIG.TEXT.counting);
+    setStatus(state.currentPlan ? 'Set 1 of ' + PLANS[state.currentPlan].sets.length + ' · Go!' : CONFIG.TEXT.counting);
+  } else {
+    state.counting = false;
+    setStatus('Progress reset. Press Start when ready.');
   }
 }
 
@@ -701,8 +870,50 @@ async function onSwitchCamera() {
 }
 
 function onChangeTarget() {
-  state.target = askForTarget();
-  onReset();
+  const newTarget = askForTarget();
+  if (newTarget === null) return;
+  stopSession();
+  state.currentPlan = null;
+  state.target = newTarget;
+  state.count = 0;
+  state.setCount = 0;
+  state.planSetIndex = 0;
+  state.stage = 'unknown';
+  state.poseDirection = 'neutral';
+  state.angleBuffer = [];
+  state.lastRepTime = 0;
+  state.goalCelebrated = false;
+  document.body.classList.remove('is-goal-reached');
+  updatePlanUI();
+  updatePoseIndicator();
+  updateCounterUI(false);
+  setStatus('Custom goal selected. Press Start when ready.');
+  showMessage('Custom goal selected');
+}
+
+function onSelectPlan(event) {
+  const planKey = event.currentTarget.dataset.plan;
+  if (!PLANS[planKey]) return;
+  if (state.running) stopSession();
+  clearRestTimer();
+  state.resting = false;
+  el.restPanel.classList.add('is-hidden');
+  state.currentPlan = planKey;
+  state.target = PLANS[planKey].sets.reduce((sum, reps) => sum + reps, 0);
+  state.count = 0;
+  state.setCount = 0;
+  state.planSetIndex = 0;
+  state.stage = 'unknown';
+  state.poseDirection = 'neutral';
+  state.angleBuffer = [];
+  state.lastRepTime = 0;
+  state.goalCelebrated = false;
+  document.body.classList.remove('is-goal-reached');
+  updatePlanUI();
+  updatePoseIndicator();
+  updateCounterUI(false);
+  setStatus(PLANS[planKey].name + ' plan selected. Press Start when ready.');
+  showMessage(PLANS[planKey].name + ' plan selected');
 }
 
 
@@ -719,6 +930,10 @@ async function init() {
   el.reset.addEventListener('click', onReset);
   el.switchCam.addEventListener('click', onSwitchCamera);
   el.change.addEventListener('click', onChangeTarget);
+  el.skipRest.addEventListener('click', () => finishRest(state.session));
+  el.planButtons.forEach((button) => button.addEventListener('click', onSelectPlan));
+  updatePlanUI();
+  updatePoseIndicator();
 
   try {
     await loadModel();
