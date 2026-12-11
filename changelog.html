@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="changelog.css">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
@@ -15,8 +18,37 @@
 <body>
     <main class="app">
         <nav class="app-header">
+            <a href="index.html" class=""><button
+                    class="btn btn-xs sm:btn-sm md:btn-md lg:btn-lg xl:btn-xl">Back</button></a>
             <h1 class="app-title typing">Project updates</h1>
+            <h2 class="app-subtitle">The full list of app changes and updates</h2>
         </nav>
+        <div id="list-container">
+            <li class="p-container">
+                <p class="update-p"><span class="date">20/11/2026</span> Created a simple blank page with a black window connected to MoveNet&reg; body movement model along 3 buttons attached: "start" "reset" "switch camera". The user was greeted with a pop-up prompt asking to enter push up amount.</p>
+            </li>
+            <li class="p-container">
+                <p class="update-p"><span class="date">22/11/2026</span> After initial launch, fixing and adjusting the MoveNet&reg; skeleton degrees config making the model more accurate and clean.</p>
+            </li>
+            <li class="p-container">
+                <p class="update-p"><span class="date">22/11/2026</span> Adjusting CSS to make the overall screen/page responsive for mobile screen (landscape responsiveness), camera window size adjust, added a background opacity picture to preview the windows then blank page, styling the page with a custom confetti effect when reaching the goal.</p>
+            </li>
+            <li class="p-container">
+                <p class="update-p"><span class="date">26/11/2026</span> Creating new exercise interest and elements, added 3 preset "trainer program" with preset amount of push-ups going from easy-normal-hard with unique colors to each one, each preset had its goal going from 30-70-100 with time for rest between (Adding a challenge).</p>
+            </li>
+            <li class="p-container">
+                <p class="update-p"><span class="date">27/11/2026</span> Removing the user greeted prompt before page load and replacing it with dedicated "Custom Goal" button below the model window, coloring the model skeleton tracking with red and green colors for form "trainer" tracker.</p>
+            </li>
+            <li class="p-container">
+                <p class="update-p"><span class="date">3/12/2026</span> Creating a separate changelog page with the project updates mentions for history and developers review understanding, attaching the changelog page to a new svg icon.</p>
+            </li>
+            <li class="p-container">
+                <p class="update-p"><span class="date">11/12/2026</span> Fixing the preset "trainer program" database and push-ups diversity amounts, adding colors and polishing the overall style for a better user eyes experience.</p>
+            </li>
+            <li class="p-container">
+                <p class="update-p"><span class="date">11/12/2026</span> Building the changelog page structure adding and moving assets, linking daisyUI documentation, polishing and making the structure responsive then starting to document the whole project history and building process with dates mentioning to clarify the step and decisions the the developer made with some user reviews and feedback.</p>
+            </li>
+        </div>
     </main>
 
 

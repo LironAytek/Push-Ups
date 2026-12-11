@@ -14,21 +14,21 @@
 const PLANS = Object.freeze({
   easy: {
     name: 'Easy',
-    sets: [10, 10, 10],
+    sets: [5, 10, 15],
     restSeconds: 30,
-    description: 'Sets: 10 → 10 → 10 reps. Rest 30 seconds between sets.'
+    description: 'Sets: 5 → 10 → 15 reps. Rest 30 seconds between sets.'
   },
   normal: {
     name: 'Normal',
-    sets: [30, 10, 10, 10, 10],
+    sets: [5, 10, 15, 20, 20],
     restSeconds: 25,
-    description: 'Sets: 30 → 10 → 10 → 10 → 10 reps. Rest 25 seconds between sets.'
+    description: 'Sets: 5 → 10 → 15 → 20 → 20 reps. Rest 25 seconds between sets.'
   },
   hard: {
     name: 'Hard',
-    sets: [40, 10, 10, 10, 10, 10, 10],
+    sets: [5, 10, 15, 20, 15, 20, 15],
     restSeconds: 20,
-    description: 'Sets: 40 → 10 → 10 → 10 → 10 → 10 → 10 reps. Rest 20 seconds between sets.'
+    description: 'Sets: 5 → 10 → 15 → 20 → 15 → 20 → 15 reps. Rest 20 seconds between sets.'
   }
 });
 

@@ -1,4 +1,7 @@
 :root {
+  --color-plan-text-easy: #3ddc84;
+  --color-plan-text-normal: #ff9b43;
+  --color-plan-text-hard: #ff5964;
   --color-bg: #14171c;
   --color-surface: #1e232b;
   --color-surface-raised: #252c36;
@@ -563,6 +566,7 @@ body[data-plan="hard"] {
   line-height: 1.1;
   letter-spacing: -.055em;
   white-space: nowrap;
+  align-self: center;
 }
 
 .plan-detail,
@@ -593,6 +597,18 @@ body[data-plan="hard"] {
   border-color: #ff5964;
   background: linear-gradient(145deg, rgba(255, 89, 100, .18), rgba(30, 35, 43, .98));
   box-shadow: 0 0 0 1px rgba(255, 89, 100, .18), 0 8px 24px rgba(255, 89, 100, .08);
+}
+
+.plan-text-easy {
+  color: var(--color-plan-text-easy);
+}
+
+.plan-text-normal {
+  color: var(--color-plan-text-normal);
+}
+
+.plan-text-hard {
+  color: var(--color-plan-text-hard);
 }
 
 .plan-description {
