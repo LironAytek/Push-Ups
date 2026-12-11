@@ -10,6 +10,7 @@ Camera window: In the middle of the page you will encounter a black square scree
 **Update:** - Added 3 presets workout plans, Easy (green), Normal(orange), Hard(red). Each plan introduce different reps/sets with a mid-break to rest.
             - Added guide lines for the push up perform using skeleton colors red and green with definition.
             - Added a "Custom goal" button to set a custom amount of push ups reps, replacing the user prompt with site loading.
+            - Added a changlog page for further updates...
 
 Disclaimer: This simple project is part of my Academic learning to help myself to sum up and learn even more to gain experience, this project was made by me with some help of "Claude Code".
 This WebApp is just an idea that came on top of my head for fun to help me enjoy my push-ups at home.
