@@ -432,6 +432,10 @@ body.is-goal-reached .progress-bar {
   .copyright {
     padding: 0;
   }
+
+  .app-updates {
+    visibility: hidden;
+  }
 }
 
 @media (max-width: 360px) {
