@@ -766,8 +766,10 @@ function showMessage(text, isCountdown) {
   el.message.classList.toggle('is-countdown', !!isCountdown);
   el.message.classList.remove('is-hidden');
 }
-function hideMessage() { el.message.classList.add('is-hidden'); }
-
+function hideMessage() {
+  el.message.classList.add('is-hidden');
+  el.message.classList.remove('is-countdown');
+}
 
 /* ==================================================================
    K. BUTTONS
