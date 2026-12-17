@@ -32,15 +32,6 @@ const PLANS = Object.freeze({
   }
 });
 
-const CHANGELOG = document.querySelector(".app-updates")
-
-CHANGELOG.addEventListener("mouseenter", () => {
-  CHANGELOG.textContent = "Check out what's new!";
-  CHANGELOG.addEventListener ("mouseleave", () => {
-      CHANGELOG.textContent = "Dev ChangeLog";
-  })
-})
-
 const CONFIG = {
   /* ---- Custom goal ---- */
   PROMPT_TEXT:    'How many push-ups is your custom goal?',
