@@ -51,6 +51,7 @@ button {
 }
 
 .app-header {
+  position: relative;
   width: 100%;
   text-align: center;
   padding-bottom: 2%;
@@ -58,6 +59,8 @@ button {
 
 .changelog-link {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 70px;
   height: 65px;
 }
