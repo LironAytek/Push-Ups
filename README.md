@@ -1,19 +1,47 @@
 # Push-Ups
-A simple WebApp page that counts a user push ups to reach the prompted goal, built with my signature color design as part of my "Portfolio Project (Pj)"
-This WebApp built by using TensorFlow.js with MoveNet detection model.
+
+**A webcam push-up counter that runs entirely in your browser — no app, no sign-up, no touching your phone mid-set.**
+
+### ▶ [Try the live demo](https://lironaytek.github.io/Push-Ups/)
 
 <img width="1332" height="867" alt="Project preview" src="https://github.com/user-attachments/assets/4045c4da-3103-40af-a890-b13352d4fe6f" />
 
-Goal: Choose one of the workout plans, or press "Custom goal" to set a specific amount of push-ups as the target (max 500, not possible unless you are an alien :P).
-Display and goal: The page shows count/target, along with a progress bar that fills up as you approach the target.
-Counting: Behind the hood i added a CONFIG area in the script.js file that is used to adjust the sensitivity, elbows/shoulder/wrist degree so the camera will see the best.
-Camera window: In the middle of the page you will encounter a black square screen (*resized mostly for phone users*) that will preview the camera and the model will track the skeleton to keep track of your body.
+## What it does
 
-**Update:** - Added 3 presets workout plans, Easy (green), Normal(orange), Hard(red). Each plan introduce different reps/sets with a mid-break to rest.
-            - Added guide lines for the push up perform using skeleton colors red and green with definition.
-            - Added a "Custom goal" button to set a custom amount of push ups reps, replacing the user prompt with site loading.
-            - Added a changelog page for further updates...
+Prop your phone in front of you or at your side, pick a plan, and start pushing. The camera tracks your shoulders, elbows and wrists, and every clean rep is counted automatically — with a beep and a vibration so you never have to look at the screen.
 
-Disclaimer: This simple project is part of my Academic learning to help myself to sum up and learn even more to gain experience, this project was made by me with some help of "Claude Code".
-This WebApp is just an idea that came on top of my head for fun to help me enjoy my push-ups at home.
-*Free source picture*
+- **3 workout plans** — Easy, Normal and Hard, each with sets and timed rests
+- **Custom goal mode** — set any target up to 500 reps
+- **Live skeleton overlay** — green for up, red for down, so you can see your form
+- **Works from the front or the side** — both elbows are tracked when visible
+- **Screen stays awake** during your workout (Wake Lock API)
+- **100% private** — pose detection runs locally in your browser; no video ever leaves your device
+
+## How it works
+
+Built with [TensorFlow.js](https://www.tensorflow.org/js) and the [MoveNet](https://www.tensorflow.org/hub/tutorials/movenet) pose-detection model. For each video frame, the app measures the angle at your elbows: below a threshold means you're down, above it means you're up — one full cycle is one rep.
+
+To keep the count honest, the angles are smoothed over time, keypoints below a confidence threshold are ignored, and a minimum time between reps prevents double-counting. All the tuning values live in one `CONFIG` object at the top of `script.js`, so sensitivity is easy to adjust.
+
+## Tech stack
+
+- Vanilla JavaScript, HTML and CSS (Tailwind CSS v4 + daisyUI)
+- TensorFlow.js + MoveNet Lightning
+- Hosted on GitHub Pages
+
+## Run it locally
+
+```bash
+git clone https://github.com/LironAytek/Push-Ups.git
+cd Push-Ups
+# serve the folder with any static server, e.g.:
+npx serve .
+```
+
+A camera and a secure context (HTTPS or localhost) are required.
+
+## Why I built this
+
+I'm learning Full Stack development, and I wanted a portfolio project that solves a real problem I have: counting reps at home without breaking my form to tap a screen. This project taught me pose detection, real-time video processing in the browser, and how much tuning "simple" counting actually takes.
+
+Feedback and issues are welcome — and if it counted your reps correctly, a star is appreciated ⭐
