@@ -8,7 +8,7 @@
 
 ## Watch it in action
 
-[▶ Promotion video](assets/push-ups-promo-long.mp4)
+[▶ Watch the promotion video](https://github.com/LironAytek/Push-Ups/blob/main/assets/push-ups-promo-long.mp4)
 
 ## What it does
 
