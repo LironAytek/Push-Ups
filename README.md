@@ -6,10 +6,6 @@
 
 <img width="1332" height="867" alt="Project preview" src="https://github.com/user-attachments/assets/4045c4da-3103-40af-a890-b13352d4fe6f" />
 
-## Watch it in action
-
-[▶ Watch the promotion video](https://github.com/LironAytek/Push-Ups/blob/main/assets/push-ups-promo-long.mp4)
-
 ## What it does
 
 Prop your phone in front of you or at your side, pick a plan, and start pushing. The camera tracks your shoulders, elbows and wrists, and every clean rep is counted automatically — with a beep and a vibration so you never have to look at the screen.
