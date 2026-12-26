@@ -118,7 +118,7 @@ function askForTarget() {
 /* ==================================================================
    C. STATE & ELEMENT LOOKUPS
    ================================================================== */
-const state = {
+const STATE = {
   currentPlan: 'easy',
   target: PLANS.easy.sets.reduce((sum, reps) => sum + reps, 0),
   count: 0,
@@ -147,34 +147,34 @@ const state = {
   restDeadline: 0
 };
 
-// Elements are looked up once the page is ready (see section K).
-const el = {};
+// Elements are looked up once the page is ready (see section L).
+const ELEMENTS = {};
 function findElements() {
-  el.stage = document.getElementById('js-stage');
-  el.video = document.getElementById('js-video');
-  el.canvas = document.getElementById('js-overlay');
-  el.ctx = el.canvas.getContext('2d');
-  el.message = document.getElementById('js-message');
-  el.poseIndicator = document.getElementById('js-pose-indicator');
-  el.count = document.getElementById('js-count');
-  el.target = document.getElementById('js-target');
-  el.bar = document.getElementById('js-progress-bar');
-  el.setProgress = document.getElementById('js-set-progress');
-  el.status = document.getElementById('js-status');
-  el.debug = document.getElementById('js-debug');
-  el.start = document.getElementById('js-start');
-  el.reset = document.getElementById('js-reset');
-  el.switchCam = document.getElementById('js-switch-camera');
-  el.change = document.getElementById('js-change-target');
-  el.planSummary = document.getElementById('js-plan-summary');
-  el.planDescription = document.getElementById('js-plan-description');
-  el.planButtons = Array.from(document.querySelectorAll('[data-plan]'));
-  el.restPanel = document.getElementById('js-rest-panel');
-  el.restNextSet = document.getElementById('js-rest-next-set');
-  el.restTimer = document.getElementById('js-rest-timer');
-  el.skipRest = document.getElementById('js-skip-rest');
-  el.confetti = document.getElementById('js-confetti');
-  el.confettiCtx = el.confetti ? el.confetti.getContext('2d') : null;
+  ELEMENTS.stage = document.getElementById('js-stage');
+  ELEMENTS.video = document.getElementById('js-video');
+  ELEMENTS.canvas = document.getElementById('js-overlay');
+  ELEMENTS.ctx = ELEMENTS.canvas.getContext('2d');
+  ELEMENTS.message = document.getElementById('js-message');
+  ELEMENTS.poseIndicator = document.getElementById('js-pose-indicator');
+  ELEMENTS.count = document.getElementById('js-count');
+  ELEMENTS.target = document.getElementById('js-target');
+  ELEMENTS.bar = document.getElementById('js-progress-bar');
+  ELEMENTS.setProgress = document.getElementById('js-set-progress');
+  ELEMENTS.status = document.getElementById('js-status');
+  ELEMENTS.debug = document.getElementById('js-debug');
+  ELEMENTS.start = document.getElementById('js-start');
+  ELEMENTS.reset = document.getElementById('js-reset');
+  ELEMENTS.switchCam = document.getElementById('js-switch-camera');
+  ELEMENTS.change = document.getElementById('js-change-target');
+  ELEMENTS.planSummary = document.getElementById('js-plan-summary');
+  ELEMENTS.planDescription = document.getElementById('js-plan-description');
+  ELEMENTS.planButtons = Array.from(document.querySelectorAll('[data-plan]'));
+  ELEMENTS.restPanel = document.getElementById('js-rest-panel');
+  ELEMENTS.restNextSet = document.getElementById('js-rest-next-set');
+  ELEMENTS.restTimer = document.getElementById('js-rest-timer');
+  ELEMENTS.skipRest = document.getElementById('js-skip-rest');
+  ELEMENTS.confetti = document.getElementById('js-confetti');
+  ELEMENTS.confettiCtx = ELEMENTS.confetti ? ELEMENTS.confetti.getContext('2d') : null;
 }
 
 
@@ -197,16 +197,16 @@ function angleBetween(a, b, c) {
 
 // Short beep using the browser's audio (no sound file needed).
 function beep(frequency = 880, durationMs = 90) {
-  if (!CONFIG.BEEP_ON_REP || !state.audioCtx) return;
+  if (!CONFIG.BEEP_ON_REP || !STATE.audioCtx) return;
   try {
-    const osc = state.audioCtx.createOscillator();
-    const gain = state.audioCtx.createGain();
+    const osc = STATE.audioCtx.createOscillator();
+    const gain = STATE.audioCtx.createGain();
     osc.frequency.value = frequency;
     gain.gain.value = 0.15;
     osc.connect(gain);
-    gain.connect(state.audioCtx.destination);
+    gain.connect(STATE.audioCtx.destination);
     osc.start();
-    osc.stop(state.audioCtx.currentTime + durationMs / 1000);
+    osc.stop(STATE.audioCtx.currentTime + durationMs / 1000);
   } catch (e) { /* sound is optional, ignore errors */ }
 }
 
@@ -224,38 +224,38 @@ async function startCamera() {
   }
   stopCamera();
 
-  state.stream = await navigator.mediaDevices.getUserMedia({
+  STATE.stream = await navigator.mediaDevices.getUserMedia({
     audio: false,
     video: {
-      facingMode: state.facing,
+      facingMode: STATE.facing,
       width:  { ideal: CONFIG.CAMERA_WIDTH },
       height: { ideal: CONFIG.CAMERA_HEIGHT }
     }
   });
 
-  el.video.srcObject = state.stream;
+  ELEMENTS.video.srcObject = STATE.stream;
   await new Promise((resolve) => {
-    if (el.video.readyState >= 1) return resolve();
-    el.video.onloadedmetadata = () => resolve();
+    if (ELEMENTS.video.readyState >= 1) return resolve();
+    ELEMENTS.video.onloadedmetadata = () => resolve();
   });
-  await el.video.play();
+  await ELEMENTS.video.play();
 
   // Mirror only the front camera (like a selfie mirror).
-  el.stage.classList.toggle('is-mirrored',
-    CONFIG.MIRROR_FRONT_CAMERA && state.facing === 'user');
+  ELEMENTS.stage.classList.toggle('is-mirrored',
+    CONFIG.MIRROR_FRONT_CAMERA && STATE.facing === 'user');
 
   if (CONFIG.KEEP_SCREEN_AWAKE && 'wakeLock' in navigator) {
-    try { state.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { /* optional */ }
+    try { STATE.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { /* optional */ }
   }
 }
 
 function stopCamera() {
-  if (state.stream) {
-    state.stream.getTracks().forEach((t) => t.stop());
-    state.stream = null;
+  if (STATE.stream) {
+    STATE.stream.getTracks().forEach((t) => t.stop());
+    STATE.stream = null;
   }
-  el.video.srcObject = null;
-  if (state.wakeLock) { state.wakeLock.release().catch(() => {}); state.wakeLock = null; }
+  ELEMENTS.video.srcObject = null;
+  if (STATE.wakeLock) { STATE.wakeLock.release().catch(() => {}); STATE.wakeLock = null; }
 }
 
 
@@ -271,74 +271,74 @@ async function loadModel() {
     ? poseDetection.movenet.modelType.SINGLEPOSE_THUNDER
     : poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING;
 
-  state.detector = await poseDetection.createDetector(
+  STATE.detector = await poseDetection.createDetector(
     poseDetection.SupportedModels.MoveNet,
     { modelType }
   );
-  state.skeletonPairs = poseDetection.util.getAdjacentPairs(poseDetection.SupportedModels.MoveNet);
+  STATE.skeletonPairs = poseDetection.util.getAdjacentPairs(poseDetection.SupportedModels.MoveNet);
 }
 
 async function detectLoop() {
-  if (!state.running) return;
+  if (!STATE.running) return;
 
-  if (el.video.readyState >= 2) {
+  if (ELEMENTS.video.readyState >= 2) {
     try {
-      const poses = await state.detector.estimatePoses(el.video, { flipHorizontal: false });
+      const poses = await STATE.detector.estimatePoses(ELEMENTS.video, { flipHorizontal: false });
       handlePose(poses && poses[0] ? poses[0] : null);
     } catch (e) {
       console.error('Detection error:', e);
     }
   }
-  state.rafId = requestAnimationFrame(detectLoop);
+  STATE.rafId = requestAnimationFrame(detectLoop);
 }
 
 function handlePose(pose) {
   if (!pose) {
-    state.angleBuffer = [];
-    state.poseDirection = 'neutral';
+    STATE.angleBuffer = [];
+    STATE.poseDirection = 'neutral';
     updatePoseIndicator();
     drawSkeleton(null);
-    if (state.counting) setStatus(CONFIG.TEXT.noBody);
+    if (STATE.counting) setStatus(CONFIG.TEXT.noBody);
     return;
   }
 
   const result = measureElbow(pose);
   if (!result) {
-    state.poseDirection = 'neutral';
+    STATE.poseDirection = 'neutral';
     updatePoseIndicator();
     drawSkeleton(pose);
-    if (state.counting) setStatus(CONFIG.TEXT.noArm);
+    if (STATE.counting) setStatus(CONFIG.TEXT.noArm);
     debug('angle: --');
     return;
   }
 
-  state.angleBuffer.push(result.angle);
-  if (state.angleBuffer.length > CONFIG.SMOOTHING_FRAMES) state.angleBuffer.shift();
-  const smooth = state.angleBuffer.reduce((sum, value) => sum + value, 0) / state.angleBuffer.length;
+  STATE.angleBuffer.push(result.angle);
+  if (STATE.angleBuffer.length > CONFIG.SMOOTHING_FRAMES) STATE.angleBuffer.shift();
+  const smooth = STATE.angleBuffer.reduce((sum, value) => sum + value, 0) / STATE.angleBuffer.length;
   updatePoseDirection(smooth);
   drawSkeleton(pose);
-  debug('angle: ' + Math.round(smooth) + '\u00B0  |  stage: ' + state.stage + '  |  pose: ' + state.poseDirection);
+  debug('angle: ' + Math.round(smooth) + '\u00B0  |  stage: ' + STATE.stage + '  |  pose: ' + STATE.poseDirection);
 
-  if (!state.counting) return;
+  if (!STATE.counting) return;
   setStatus(CONFIG.TEXT.counting);
   updateReps(smooth);
 }
 
 function updatePoseDirection(angle) {
-  if (angle <= CONFIG.DOWN_ANGLE) state.poseDirection = 'down';
-  else if (angle >= CONFIG.UP_ANGLE) state.poseDirection = 'up';
+  if (angle <= CONFIG.DOWN_ANGLE) STATE.poseDirection = 'down';
+  else if (angle >= CONFIG.UP_ANGLE) STATE.poseDirection = 'up';
   updatePoseIndicator();
 }
 
 function updatePoseIndicator() {
-  if (!el.poseIndicator) return;
+  if (!ELEMENTS.poseIndicator) return;
   const labels = {
     up: 'UP · ARMS EXTENDED',
     down: 'DOWN · BEND YOUR ARMS',
     neutral: 'READY · TRACKING'
   };
-  el.poseIndicator.dataset.state = state.poseDirection;
-  el.poseIndicator.textContent = labels[state.poseDirection] || labels.neutral;
+  ELEMENTS.poseIndicator.dataset.state = STATE.poseDirection;
+  ELEMENTS.poseIndicator.textContent = labels[STATE.poseDirection] || labels.neutral;
 }
 
 
@@ -404,61 +404,61 @@ function isBodyHorizontal(shoulder, hip) {
   return tilt <= CONFIG.MAX_BODY_TILT_DEG;
 }
 
-// The rep state machine:  up -> down -> up  = +1
+// The rep STATE machine:  up -> down -> up  = +1
 function updateReps(angle) {
   if (angle < CONFIG.DOWN_ANGLE) {
-    state.stage = 'down';
+    STATE.stage = 'down';
   } else if (angle > CONFIG.UP_ANGLE) {
-    if (state.stage === 'down') {
+    if (STATE.stage === 'down') {
       const now = performance.now();
-      if (now - state.lastRepTime >= CONFIG.MIN_REP_MS) {
-        state.lastRepTime = now;
+      if (now - STATE.lastRepTime >= CONFIG.MIN_REP_MS) {
+        STATE.lastRepTime = now;
         registerRep();
       }
     }
-    state.stage = 'up';
+    STATE.stage = 'up';
   }
 }
 
 function registerRep() {
-  state.count += 1;
-  state.setCount += 1;
+  STATE.count += 1;
+  STATE.setCount += 1;
   updateCounterUI(true);
   beep(880, 90);
   vibrate(60);
 
-  if (state.currentPlan) {
-    const setTarget = PLANS[state.currentPlan].sets[state.planSetIndex];
-    if (state.setCount >= setTarget) completeCurrentSet();
-  } else if (state.count >= state.target) {
+  if (STATE.currentPlan) {
+    const setTarget = PLANS[STATE.currentPlan].sets[STATE.planSetIndex];
+    if (STATE.setCount >= setTarget) completeCurrentSet();
+  } else if (STATE.count >= STATE.target) {
     goalReached();
   }
 }
 
 function completeCurrentSet() {
-  const plan = PLANS[state.currentPlan];
+  const plan = PLANS[STATE.currentPlan];
   if (!plan) {
     goalReached();
     return;
   }
 
-  if (state.planSetIndex >= plan.sets.length - 1) {
+  if (STATE.planSetIndex >= plan.sets.length - 1) {
     goalReached();
     return;
   }
 
-  state.counting = false;
-  state.planSetIndex += 1;
-  state.setCount = 0;
-  state.stage = 'unknown';
+  STATE.counting = false;
+  STATE.planSetIndex += 1;
+  STATE.setCount = 0;
+  STATE.stage = 'unknown';
   beginRest();
   updateCounterUI(false);
 }
 
 function clearRestTimer() {
-  if (state.restTimer !== null) {
-    clearInterval(state.restTimer);
-    state.restTimer = null;
+  if (STATE.restTimer !== null) {
+    clearInterval(STATE.restTimer);
+    STATE.restTimer = null;
   }
 }
 
@@ -468,62 +468,62 @@ function formatTime(seconds) {
 }
 
 function beginRest() {
-  const plan = PLANS[state.currentPlan];
-  if (!plan || !state.running) return;
+  const plan = PLANS[STATE.currentPlan];
+  if (!plan || !STATE.running) return;
 
   clearRestTimer();
-  state.resting = true;
-  state.counting = false;
-  state.restDeadline = Date.now() + plan.restSeconds * 1000;
-  el.restPanel.classList.remove('is-hidden');
-  el.restNextSet.textContent = 'Next: Set ' + (state.planSetIndex + 1) + ' · ' + plan.sets[state.planSetIndex] + ' reps';
-  el.restTimer.textContent = formatTime(plan.restSeconds);
+  STATE.resting = true;
+  STATE.counting = false;
+  STATE.restDeadline = Date.now() + plan.restSeconds * 1000;
+  ELEMENTS.restPanel.classList.remove('is-hidden');
+  ELEMENTS.restNextSet.textContent = 'Next: Set ' + (STATE.planSetIndex + 1) + ' · ' + plan.sets[STATE.planSetIndex] + ' reps';
+  ELEMENTS.restTimer.textContent = formatTime(plan.restSeconds);
   setStatus('Set complete. Rest before the next set.');
 
-  const session = state.session;
-  state.restTimer = window.setInterval(() => {
-    if (session !== state.session || !state.resting) {
+  const session = STATE.session;
+  STATE.restTimer = window.setInterval(() => {
+    if (session !== STATE.session || !STATE.resting) {
       clearRestTimer();
       return;
     }
-    const remaining = Math.max(0, (state.restDeadline - Date.now()) / 1000);
-    el.restTimer.textContent = formatTime(remaining);
+    const remaining = Math.max(0, (STATE.restDeadline - Date.now()) / 1000);
+    ELEMENTS.restTimer.textContent = formatTime(remaining);
     if (remaining <= 0) finishRest(session);
   }, 200);
 }
 
-function finishRest(session = state.session) {
-  if (!state.resting || session !== state.session) return;
+function finishRest(session = STATE.session) {
+  if (!STATE.resting || session !== STATE.session) return;
   clearRestTimer();
-  state.resting = false;
-  el.restPanel.classList.add('is-hidden');
-  state.stage = 'unknown';
-  state.angleBuffer = [];
+  STATE.resting = false;
+  ELEMENTS.restPanel.classList.add('is-hidden');
+  STATE.stage = 'unknown';
+  STATE.angleBuffer = [];
 
-  if (state.running) {
-    state.counting = true;
-    const plan = PLANS[state.currentPlan];
-    setStatus('Set ' + (state.planSetIndex + 1) + ' of ' + plan.sets.length + ' · Go!');
+  if (STATE.running) {
+    STATE.counting = true;
+    const plan = PLANS[STATE.currentPlan];
+    setStatus('Set ' + (STATE.planSetIndex + 1) + ' of ' + plan.sets.length + ' · Go!');
   } else {
-    state.counting = false;
+    STATE.counting = false;
     setStatus('Rest finished. Press Start when ready.');
   }
   updateCounterUI(false);
 }
 
 function goalReached() {
-  if (state.goalCelebrated) return;
-  state.goalCelebrated = true;
-  state.counting = false;
-  state.resting = false;
+  if (STATE.goalCelebrated) return;
+  STATE.goalCelebrated = true;
+  STATE.counting = false;
+  STATE.resting = false;
   clearRestTimer();
-  if (el.restPanel) el.restPanel.classList.add('is-hidden');
+  if (ELEMENTS.restPanel) ELEMENTS.restPanel.classList.add('is-hidden');
   document.body.classList.add('is-goal-reached');
   setStatus(CONFIG.TEXT.goalReached);
   launchConfetti();
   beep(660, 500);
   vibrate([200, 100, 200, 100, 400]);
-  if (CONFIG.STOP_AT_TARGET) state.counting = false;
+  if (CONFIG.STOP_AT_TARGET) STATE.counting = false;
 }
 
 
@@ -534,8 +534,8 @@ function goalReached() {
 // The preview uses object-fit: contain so the complete camera image remains
 // visible. Apply the same letterboxing to the pose coordinates.
 function mapPoint(p) {
-  const cw = el.canvas.clientWidth, ch = el.canvas.clientHeight;
-  const vw = el.video.videoWidth, vh = el.video.videoHeight;
+  const cw = ELEMENTS.canvas.clientWidth, ch = ELEMENTS.canvas.clientHeight;
+  const vw = ELEMENTS.video.videoWidth, vh = ELEMENTS.video.videoHeight;
   if (!cw || !ch || !vw || !vh) return { x: 0, y: 0 };
   const scale = Math.min(cw / vw, ch / vh);
   return {
@@ -546,50 +546,50 @@ function mapPoint(p) {
 
 function fitCanvas() {
   const dpr = window.devicePixelRatio || 1;
-  const w = el.canvas.clientWidth, h = el.canvas.clientHeight;
-  if (el.canvas.width !== Math.round(w * dpr) || el.canvas.height !== Math.round(h * dpr)) {
-    el.canvas.width  = Math.round(w * dpr);
-    el.canvas.height = Math.round(h * dpr);
+  const w = ELEMENTS.canvas.clientWidth, h = ELEMENTS.canvas.clientHeight;
+  if (ELEMENTS.canvas.width !== Math.round(w * dpr) || ELEMENTS.canvas.height !== Math.round(h * dpr)) {
+    ELEMENTS.canvas.width  = Math.round(w * dpr);
+    ELEMENTS.canvas.height = Math.round(h * dpr);
   }
-  el.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ELEMENTS.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 function drawSkeleton(pose) {
   fitCanvas();
-  const width = el.canvas.clientWidth;
-  const height = el.canvas.clientHeight;
-  el.ctx.clearRect(0, 0, width, height);
-  if (!pose) state.smoothedKeypoints = Object.create(null);
-  if (!CONFIG.DRAW_SKELETON || !pose || !el.video.videoWidth) return;
+  const width = ELEMENTS.canvas.clientWidth;
+  const height = ELEMENTS.canvas.clientHeight;
+  ELEMENTS.ctx.clearRect(0, 0, width, height);
+  if (!pose) STATE.smoothedKeypoints = Object.create(null);
+  if (!CONFIG.DRAW_SKELETON || !pose || !ELEMENTS.video.videoWidth) return;
 
   // Smooth joint movement independently to make the overlay steadier without
   // delaying the actual rep counter.
   const points = pose.keypoints.map((point) => {
     if (point.score < CONFIG.DRAW_MIN_KEYPOINT_SCORE) return point;
     const key = point.name || String(point.id);
-    const previous = state.smoothedKeypoints[key];
+    const previous = STATE.smoothedKeypoints[key];
     const smoothed = previous
       ? {
           x: previous.x + (point.x - previous.x) * CONFIG.POINT_SMOOTHING,
           y: previous.y + (point.y - previous.y) * CONFIG.POINT_SMOOTHING
         }
       : { x: point.x, y: point.y };
-    state.smoothedKeypoints[key] = smoothed;
+    STATE.smoothedKeypoints[key] = smoothed;
     return { ...point, x: smoothed.x, y: smoothed.y };
   });
 
-  const ctx = el.ctx;
+  const ctx = ELEMENTS.ctx;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  const poseColor = state.poseDirection === 'up' ? '#3ddc84'
-    : state.poseDirection === 'down' ? '#ff4d5e' : '#f5bd4f';
+  const poseColor = STATE.poseDirection === 'up' ? '#3ddc84'
+    : STATE.poseDirection === 'down' ? '#ff4d5e' : '#f5bd4f';
   ctx.lineWidth = CONFIG.SKELETON_LINE_WIDTH + 1;
   ctx.strokeStyle = poseColor;
   ctx.shadowColor = poseColor;
   ctx.shadowBlur = 9;
 
-  state.skeletonPairs.forEach(([i, j]) => {
+  STATE.skeletonPairs.forEach(([i, j]) => {
     const a = points[i], b = points[j];
     if (!a || !b || a.score < CONFIG.DRAW_MIN_KEYPOINT_SCORE || b.score < CONFIG.DRAW_MIN_KEYPOINT_SCORE) return;
     const pa = mapPoint(a), pb = mapPoint(b);
@@ -623,23 +623,23 @@ function drawSkeleton(pose) {
    I. FINISH EFFECTS + SMALL PRESENTATION HELPERS
    ================================================================== */
 function resizeConfettiCanvas() {
-  if (!el.confetti || !el.confettiCtx) return;
+  if (!ELEMENTS.confetti || !ELEMENTS.confettiCtx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const width = window.innerWidth;
   const height = window.innerHeight;
   const pixelWidth = Math.round(width * dpr);
   const pixelHeight = Math.round(height * dpr);
-  if (el.confetti.width !== pixelWidth || el.confetti.height !== pixelHeight) {
-    el.confetti.width = pixelWidth;
-    el.confetti.height = pixelHeight;
+  if (ELEMENTS.confetti.width !== pixelWidth || ELEMENTS.confetti.height !== pixelHeight) {
+    ELEMENTS.confetti.width = pixelWidth;
+    ELEMENTS.confetti.height = pixelHeight;
   }
-  el.confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ELEMENTS.confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { width, height };
 }
 
 function launchConfetti() {
-  if (!el.confettiCtx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (state.confettiFrame) cancelAnimationFrame(state.confettiFrame);
+  if (!ELEMENTS.confettiCtx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (STATE.confettiFrame) cancelAnimationFrame(STATE.confettiFrame);
   const dimensions = resizeConfettiCanvas();
   if (!dimensions) return;
 
@@ -647,7 +647,7 @@ function launchConfetti() {
   const originX = dimensions.width * .5;
   const originY = Math.min(dimensions.height * .48, 420);
   const count = 165;
-  state.confettiParticles = Array.from({ length: count }, () => {
+  STATE.confettiParticles = Array.from({ length: count }, () => {
     const angle = Math.random() * Math.PI * 2;
     const speed = 3 + Math.random() * 8;
     return {
@@ -665,14 +665,14 @@ function launchConfetti() {
     };
   });
 
-  const ctx = el.confettiCtx;
+  const ctx = ELEMENTS.confettiCtx;
   function animateConfetti() {
     const size = resizeConfettiCanvas();
     if (!size) return;
     ctx.clearRect(0, 0, size.width, size.height);
     const remaining = [];
 
-    state.confettiParticles.forEach((particle) => {
+    STATE.confettiParticles.forEach((particle) => {
       particle.age += 1;
       particle.x += particle.vx;
       particle.y += particle.vy;
@@ -691,115 +691,115 @@ function launchConfetti() {
       ctx.restore();
     });
 
-    state.confettiParticles = remaining;
+    STATE.confettiParticles = remaining;
     if (remaining.length) {
-      state.confettiFrame = requestAnimationFrame(animateConfetti);
+      STATE.confettiFrame = requestAnimationFrame(animateConfetti);
     } else {
-      state.confettiFrame = null;
+      STATE.confettiFrame = null;
       ctx.clearRect(0, 0, size.width, size.height);
     }
   }
-  state.confettiFrame = requestAnimationFrame(animateConfetti);
+  STATE.confettiFrame = requestAnimationFrame(animateConfetti);
 }
 
 /* ==================================================================
    J. UI UPDATES
    ================================================================== */
 function updateCounterUI(animate) {
-  el.count.textContent = state.count;
-  el.target.textContent = state.target;
-  const pct = clamp(state.count / state.target * 100, 0, 100);
-  el.bar.style.width = pct + '%';
-  const progress = el.bar.closest('.progress');
+  ELEMENTS.count.textContent = STATE.count;
+  ELEMENTS.target.textContent = STATE.target;
+  const pct = clamp(STATE.count / STATE.target * 100, 0, 100);
+  ELEMENTS.bar.style.width = pct + '%';
+  const progress = ELEMENTS.bar.closest('.progress');
   if (progress) progress.setAttribute('aria-valuenow', String(Math.round(pct)));
 
-  if (state.currentPlan) {
-    const plan = PLANS[state.currentPlan];
-    const setTarget = plan.sets[state.planSetIndex];
-    el.setProgress.textContent = 'Set ' + (state.planSetIndex + 1) + ' of ' + plan.sets.length
-      + ' · ' + state.setCount + ' / ' + setTarget + ' reps';
+  if (STATE.currentPlan) {
+    const plan = PLANS[STATE.currentPlan];
+    const setTarget = plan.sets[STATE.planSetIndex];
+    ELEMENTS.setProgress.textContent = 'Set ' + (STATE.planSetIndex + 1) + ' of ' + plan.sets.length
+      + ' · ' + STATE.setCount + ' / ' + setTarget + ' reps';
   } else {
-    el.setProgress.textContent = 'Custom goal · ' + state.count + ' / ' + state.target + ' reps';
+    ELEMENTS.setProgress.textContent = 'Custom goal · ' + STATE.count + ' / ' + STATE.target + ' reps';
   }
 
   if (animate) {
-    el.count.classList.remove('bump');
-    void el.count.offsetWidth;
-    el.count.classList.add('bump');
+    ELEMENTS.count.classList.remove('bump');
+    void ELEMENTS.count.offsetWidth;
+    ELEMENTS.count.classList.add('bump');
   }
 }
 
 function updatePlanUI() {
-  el.planButtons.forEach((button) => {
-    const selected = button.dataset.plan === state.currentPlan;
+  ELEMENTS.planButtons.forEach((button) => {
+    const selected = button.dataset.plan === STATE.currentPlan;
     button.classList.toggle('is-selected', selected);
     button.setAttribute('aria-pressed', String(selected));
   });
 
-  if (state.currentPlan) {
-    const plan = PLANS[state.currentPlan];
+  if (STATE.currentPlan) {
+    const plan = PLANS[STATE.currentPlan];
     const total = plan.sets.reduce((sum, reps) => sum + reps, 0);
-    el.planSummary.textContent = plan.name + ' · ' + plan.sets.length + ' sets · ' + plan.restSeconds + ' sec rest';
-    el.planDescription.textContent = plan.description + ' Total: ' + total + ' reps.';
-    document.body.dataset.plan = state.currentPlan;
+    ELEMENTS.planSummary.textContent = plan.name + ' · ' + plan.sets.length + ' sets · ' + plan.restSeconds + ' sec rest';
+    ELEMENTS.planDescription.textContent = plan.description + ' Total: ' + total + ' reps.';
+    document.body.dataset.plan = STATE.currentPlan;
   } else {
-    el.planSummary.textContent = 'Custom goal';
-    el.planDescription.textContent = 'One continuous set · ' + state.target + ' total reps.';
+    ELEMENTS.planSummary.textContent = 'Custom goal';
+    ELEMENTS.planDescription.textContent = 'One continuous set · ' + STATE.target + ' total reps.';
     document.body.dataset.plan = 'custom';
   }
 }
 
-function setStatus(text)  { if (el.status.textContent !== text) el.status.textContent = text; }
-function debug(text)      { if (CONFIG.SHOW_DEBUG) el.debug.textContent = text; }
+function setStatus(text)  { if (ELEMENTS.status.textContent !== text) ELEMENTS.status.textContent = text; }
+function debug(text)      { if (CONFIG.SHOW_DEBUG) ELEMENTS.debug.textContent = text; }
 
 function showMessage(text, isCountdown) {
-  el.message.textContent = text;
-  el.message.classList.toggle('is-countdown', !!isCountdown);
-  el.message.classList.remove('is-hidden');
+  ELEMENTS.message.textContent = text;
+  ELEMENTS.message.classList.toggle('is-countdown', !!isCountdown);
+  ELEMENTS.message.classList.remove('is-hidden');
 }
 function hideMessage() {
-  el.message.classList.add('is-hidden');
-  el.message.classList.remove('is-countdown');
+  ELEMENTS.message.classList.add('is-hidden');
+  ELEMENTS.message.classList.remove('is-countdown');
 }
 
 /* ==================================================================
    K. BUTTONS
    ================================================================== */
 async function onStartStop() {
-  if (state.running) {
+  if (STATE.running) {
     stopSession();
     setStatus(CONFIG.TEXT.stopped);
     return;
   }
 
-  if (state.count >= state.target) {
+  if (STATE.count >= STATE.target) {
     setStatus('Workout complete. Press Reset workout to start again.');
     return;
   }
 
-  const session = ++state.session;
-  el.start.disabled = true;
+  const session = ++STATE.session;
+  ELEMENTS.start.disabled = true;
   showMessage(CONFIG.TEXT.openingCamera);
 
-  if (!state.audioCtx && (window.AudioContext || window.webkitAudioContext)) {
-    state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (!STATE.audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+    STATE.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
-  if (state.audioCtx && state.audioCtx.state === 'suspended') state.audioCtx.resume();
+  if (STATE.audioCtx && STATE.audioCtx.state === 'suspended') STATE.audioCtx.resume();
 
   try {
     await startCamera();
   } catch (err) {
     showMessage(CONFIG.TEXT.cameraError + (err && err.message ? err.message : err));
-    el.start.disabled = false;
+    ELEMENTS.start.disabled = false;
     return;
   }
 
-  state.running = true;
-  el.start.textContent = 'Stop';
-  el.start.disabled = false;
-  state.stage = 'unknown';
-  state.poseDirection = 'neutral';
-  state.angleBuffer = [];
+  STATE.running = true;
+  ELEMENTS.start.textContent = 'Stop';
+  ELEMENTS.start.disabled = false;
+  STATE.stage = 'unknown';
+  STATE.poseDirection = 'neutral';
+  STATE.angleBuffer = [];
   updatePoseIndicator();
   detectLoop();
 
@@ -808,63 +808,63 @@ async function onStartStop() {
     showMessage(String(i), true);
     beep(520, 80);
     await sleep(1000);
-    if (session !== state.session) return;
+    if (session !== STATE.session) return;
   }
   hideMessage();
 
-  if (state.count < state.target && !state.resting) {
-    state.counting = true;
-    setStatus(state.currentPlan
-      ? 'Set ' + (state.planSetIndex + 1) + ' of ' + PLANS[state.currentPlan].sets.length + ' · Go!'
+  if (STATE.count < STATE.target && !STATE.resting) {
+    STATE.counting = true;
+    setStatus(STATE.currentPlan
+      ? 'Set ' + (STATE.planSetIndex + 1) + ' of ' + PLANS[STATE.currentPlan].sets.length + ' · Go!'
       : CONFIG.TEXT.counting);
   }
 }
 
 function stopSession() {
-  state.session++;
-  state.running = false;
-  state.counting = false;
-  state.resting = false;
+  STATE.session++;
+  STATE.running = false;
+  STATE.counting = false;
+  STATE.resting = false;
   clearRestTimer();
-  if (el.restPanel) el.restPanel.classList.add('is-hidden');
-  cancelAnimationFrame(state.rafId);
+  if (ELEMENTS.restPanel) ELEMENTS.restPanel.classList.add('is-hidden');
+  cancelAnimationFrame(STATE.rafId);
   stopCamera();
-  if (el.ctx) el.ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
-  state.poseDirection = 'neutral';
+  if (ELEMENTS.ctx) ELEMENTS.ctx.clearRect(0, 0, ELEMENTS.canvas.width, ELEMENTS.canvas.height);
+  STATE.poseDirection = 'neutral';
   updatePoseIndicator();
-  el.start.textContent = 'Start';
+  ELEMENTS.start.textContent = 'Start';
   showMessage('Camera off');
 }
 
 function onReset() {
   clearRestTimer();
-  state.resting = false;
-  if (el.restPanel) el.restPanel.classList.add('is-hidden');
-  state.count = 0;
-  state.setCount = 0;
-  state.planSetIndex = 0;
-  state.stage = 'unknown';
-  state.poseDirection = 'neutral';
-  state.angleBuffer = [];
-  state.lastRepTime = 0;
-  state.goalCelebrated = false;
-  state.smoothedKeypoints = Object.create(null);
+  STATE.resting = false;
+  if (ELEMENTS.restPanel) ELEMENTS.restPanel.classList.add('is-hidden');
+  STATE.count = 0;
+  STATE.setCount = 0;
+  STATE.planSetIndex = 0;
+  STATE.stage = 'unknown';
+  STATE.poseDirection = 'neutral';
+  STATE.angleBuffer = [];
+  STATE.lastRepTime = 0;
+  STATE.goalCelebrated = false;
+  STATE.smoothedKeypoints = Object.create(null);
   document.body.classList.remove('is-goal-reached');
   updatePoseIndicator();
   updateCounterUI(false);
 
-  if (state.running && !el.message.classList.contains('is-countdown')) {
-    state.counting = true;
-    setStatus(state.currentPlan ? 'Set 1 of ' + PLANS[state.currentPlan].sets.length + ' · Go!' : CONFIG.TEXT.counting);
+  if (STATE.running && !ELEMENTS.message.classList.contains('is-countdown')) {
+    STATE.counting = true;
+    setStatus(STATE.currentPlan ? 'Set 1 of ' + PLANS[STATE.currentPlan].sets.length + ' · Go!' : CONFIG.TEXT.counting);
   } else {
-    state.counting = false;
+    STATE.counting = false;
     setStatus('Progress reset. Press Start when ready.');
   }
 }
 
 async function onSwitchCamera() {
-  state.facing = state.facing === 'user' ? 'environment' : 'user';
-  if (state.running) {
+  STATE.facing = STATE.facing === 'user' ? 'environment' : 'user';
+  if (STATE.running) {
     try { await startCamera(); } catch (err) {
       showMessage(CONFIG.TEXT.cameraError + (err && err.message ? err.message : err));
     }
@@ -875,16 +875,16 @@ function onChangeTarget() {
   const newTarget = askForTarget();
   if (newTarget === null) return;
   stopSession();
-  state.currentPlan = null;
-  state.target = newTarget;
-  state.count = 0;
-  state.setCount = 0;
-  state.planSetIndex = 0;
-  state.stage = 'unknown';
-  state.poseDirection = 'neutral';
-  state.angleBuffer = [];
-  state.lastRepTime = 0;
-  state.goalCelebrated = false;
+  STATE.currentPlan = null;
+  STATE.target = newTarget;
+  STATE.count = 0;
+  STATE.setCount = 0;
+  STATE.planSetIndex = 0;
+  STATE.stage = 'unknown';
+  STATE.poseDirection = 'neutral';
+  STATE.angleBuffer = [];
+  STATE.lastRepTime = 0;
+  STATE.goalCelebrated = false;
   document.body.classList.remove('is-goal-reached');
   updatePlanUI();
   updatePoseIndicator();
@@ -896,20 +896,20 @@ function onChangeTarget() {
 function onSelectPlan(event) {
   const planKey = event.currentTarget.dataset.plan;
   if (!PLANS[planKey]) return;
-  if (state.running) stopSession();
+  if (STATE.running) stopSession();
   clearRestTimer();
-  state.resting = false;
-  el.restPanel.classList.add('is-hidden');
-  state.currentPlan = planKey;
-  state.target = PLANS[planKey].sets.reduce((sum, reps) => sum + reps, 0);
-  state.count = 0;
-  state.setCount = 0;
-  state.planSetIndex = 0;
-  state.stage = 'unknown';
-  state.poseDirection = 'neutral';
-  state.angleBuffer = [];
-  state.lastRepTime = 0;
-  state.goalCelebrated = false;
+  STATE.resting = false;
+  ELEMENTS.restPanel.classList.add('is-hidden');
+  STATE.currentPlan = planKey;
+  STATE.target = PLANS[planKey].sets.reduce((sum, reps) => sum + reps, 0);
+  STATE.count = 0;
+  STATE.setCount = 0;
+  STATE.planSetIndex = 0;
+  STATE.stage = 'unknown';
+  STATE.poseDirection = 'neutral';
+  STATE.angleBuffer = [];
+  STATE.lastRepTime = 0;
+  STATE.goalCelebrated = false;
   document.body.classList.remove('is-goal-reached');
   updatePlanUI();
   updatePoseIndicator();
@@ -928,12 +928,12 @@ async function init() {
   showMessage(CONFIG.TEXT.loadingModel);
   setStatus(CONFIG.TEXT.loadingModel);
 
-  el.start.addEventListener('click', onStartStop);
-  el.reset.addEventListener('click', onReset);
-  el.switchCam.addEventListener('click', onSwitchCamera);
-  el.change.addEventListener('click', onChangeTarget);
-  el.skipRest.addEventListener('click', () => finishRest(state.session));
-  el.planButtons.forEach((button) => button.addEventListener('click', onSelectPlan));
+  ELEMENTS.start.addEventListener('click', onStartStop);
+  ELEMENTS.reset.addEventListener('click', onReset);
+  ELEMENTS.switchCam.addEventListener('click', onSwitchCamera);
+  ELEMENTS.change.addEventListener('click', onChangeTarget);
+  ELEMENTS.skipRest.addEventListener('click', () => finishRest(STATE.session));
+  ELEMENTS.planButtons.forEach((button) => button.addEventListener('click', onSelectPlan));
   updatePlanUI();
   updatePoseIndicator();
 
@@ -948,7 +948,7 @@ async function init() {
 
   showMessage(CONFIG.TEXT.modelReady);
   setStatus(CONFIG.TEXT.modelReady);
-  el.start.disabled = false;
+  ELEMENTS.start.disabled = false;
 }
 
 // The AI libraries are loaded immediately before this file, and all page
