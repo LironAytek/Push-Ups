@@ -21,7 +21,7 @@ Prop your phone in front of you or at your side, pick a plan, and start pushing.
 
 Built with [TensorFlow.js](https://www.tensorflow.org/js) and the [MoveNet](https://www.tensorflow.org/hub/tutorials/movenet) pose-detection model. For each video frame, the app measures the angle at your elbows: below a threshold means you're down, above it means you're up — one full cycle is one rep.
 
-To keep the count honest, the angles are smoothed over time, keypoints below a confidence threshold are ignored, and a minimum time between reps prevents double-counting. All the tuning values live in one `CONFIG` object at the top of `script.js`, so sensitivity is easy to adjust.
+To keep the count honest, the angles are smoothed over time, keypoints below a confidence threshold are ignored, and a minimum time between reps prevents double-counting. All the tuning values live in one `CONFIG` object at the top of `script.js`, so sensitivity is easy to adjust. The project shares its [code style](CODE_STYLE.md) with Daily Learn: lettered sections, `CONFIG` / `STATE` / `ELEMENTS` naming, `camelCase` locals and `on...` event handlers.
 
 ## Tech stack
 
