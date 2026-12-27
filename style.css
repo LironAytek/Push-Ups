@@ -323,26 +323,26 @@ button {
 .social-link {
   display: inline-flex;
   align-items: center;
-  color: var(--color-muted);
   text-decoration: none;
-  transition: color 0.3s ease-in-out, transform 0.3s ease-in-out;
+  transition: transform 0.3s ease-in-out;
 }
 
-.social-link svg {
+.social-icon {
   display: block;
   width: 22px;
   height: 22px;
-  fill: currentColor;
-}
-
-.social-link svg[fill="none"] {
-  fill: none;
+  object-fit: contain;
+  transition: filter 0.3s ease-in-out;
 }
 
 .social-link:hover,
 .social-link:focus-visible {
-  color: var(--color-accent);
   transform: scale(1.1);
+}
+
+.social-link:hover .social-icon,
+.social-link:focus-visible .social-icon {
+  filter: brightness(1.5);
 }
 
 .is-hidden {
@@ -813,7 +813,7 @@ body[data-plan="hard"] {
     gap: 11px;
   }
 
-  .social-link svg {
+  .social-icon {
     width: 20px;
     height: 20px;
   }
