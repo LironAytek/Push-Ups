@@ -310,6 +310,7 @@ button {
 .copyright-text {
   flex: 1 1 auto;
   text-align: center;
+  margin-left: 10%;
 }
 
 .social-links {
@@ -438,6 +439,10 @@ body.is-goal-reached .progress-bar {
 
   .app-footer {
     grid-area: footer;
+  }
+
+  .footer-changelog {
+    visibility: hidden;
   }
 
   .copyright {
