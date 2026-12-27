@@ -59,24 +59,17 @@ button {
 }
 
 .app-updates {
-  display: flex;
-  justify-content: start;
-  position: absolute;
-  text-decoration: none;
-  transition: all 0.3s ease-in-out;
-  width: 70px;
-  height: 65px;
+  display: block;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  transition: transform 0.3s ease-in-out;
 }
 
-.app-updates:hover {
+.footer-changelog:hover .app-updates,
+.footer-changelog:focus-visible .app-updates {
   transform: scale(1.1);
 }
-
-/* .app-github {
-  display: flex;
-  justify-content: end;
-  font-size: 0.8em;
-} */
 
 .app-title {
   font-size: clamp(1.45rem, 4.6vw, 2rem);
@@ -297,10 +290,59 @@ button {
 }
 
 .copyright {
+  width: 100%;
   padding: 4px 8px 12px;
   color: #7e8793;
   font-size: .78rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.footer-changelog {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.copyright-text {
+  flex: 1 1 auto;
   text-align: center;
+}
+
+.social-links {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  transition: transform 0.3s ease-in-out;
+}
+
+.social-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  transition: filter 0.3s ease-in-out;
+}
+
+.social-link:hover,
+.social-link:focus-visible {
+  transform: scale(1.1);
+}
+
+.social-link:hover .social-icon,
+.social-link:focus-visible .social-icon {
+  filter: brightness(1.5);
 }
 
 .is-hidden {
@@ -436,10 +478,6 @@ body.is-goal-reached .progress-bar {
 
   .copyright {
     padding: 0;
-  }
-
-  .app-updates {
-    visibility: hidden;
   }
 }
 
@@ -767,8 +805,22 @@ body[data-plan="hard"] {
   }
 
   .app-updates {
-    width: 35px;
+    width: 30px;
     height: 30px;
+  }
+
+  .social-links {
+    gap: 11px;
+  }
+
+  .social-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .copyright {
+    gap: 8px;
+    padding-inline: 2px;
   }
 
   .plan-grid {

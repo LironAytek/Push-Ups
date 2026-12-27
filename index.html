@@ -21,8 +21,6 @@
 
   <main class="app">
     <header class="app-header">
-      <a href="changelog.html"><img class="app-updates" src="assets/paper.svg" alt="ChangeLog icon"></a>
-      <!-- <div class="app-github typed">GitHub</div> -->
       <h1 class="app-title typing">Push-Up Counter</h1>
       <p class="app-subtitle typed">Choose a plan, set your phone upright, and start moving.</p>
     </header>
@@ -112,7 +110,21 @@
     <footer class="app-footer">
       <p class="debug" id="js-debug"></p>
     </footer>
-    <footer class="copyright">© 2026 Liron Aytek. All rights reserved.</footer>
+    <footer class="copyright">
+      <a class="footer-changelog" href="changelog.html" aria-label="Changelog" title="Changelog"><img
+          class="app-updates" src="assets/paper.svg" alt="ChangeLog icon"></a>
+      <span class="copyright-text">© 2026 Liron Aytek. All rights reserved.</span>
+      <nav class="social-links" aria-label="Social links">
+        <a class="social-link" href="https://github.com/LironAytek" target="_blank" rel="noopener noreferrer"
+          aria-label="GitHub" title="GitHub"><img class="social-icon" src="assets/github.svg" alt="GitHub icon"></a>
+        <a class="social-link" href="https://www.instagram.com/lironaytek/" target="_blank" rel="noopener noreferrer"
+          aria-label="Instagram" title="Instagram"><img class="social-icon" src="assets/instagram.svg"
+            alt="Instagram icon"></a>
+        <a class="social-link" href="https://www.linkedin.com/in/liron-aytek/" target="_blank"
+          rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><img class="social-icon"
+            src="assets/linkedin.svg" alt="LinkedIn icon"></a>
+      </nav>
+    </footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
