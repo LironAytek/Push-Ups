@@ -1,10 +1,40 @@
-# Push-Ups
+<div align="center">
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:155E75,100:06B6D4&height=220&section=header&text=Push-Ups%20Counter&fontSize=52&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=A%20webcam%20push-up%20counter%20that%20runs%20in%20your%20browser&descAlignY=58&descSize=20" alt="Push-Ups Counter — a webcam push-up counter that runs in your browser" />
+
+<br />
+
+<a href="https://lironaytek.github.io/Push-Ups/">
+  <img src="https://img.shields.io/badge/Live%20Demo-06B6D4?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live demo" />
+</a>
+<a href="https://github.com/LironAytek/Push-Ups">
+  <img src="https://img.shields.io/badge/GitHub-0F172A?style=for-the-badge&logo=github&logoColor=white" alt="GitHub repository" />
+</a>
+
+<br />
+<br />
+
+<img src="https://img.shields.io/badge/JavaScript-323330?style=flat-square&logo=javascript&logoColor=F7DF1E" alt="JavaScript" />
+<img src="https://img.shields.io/badge/TensorFlow.js-FF6F00?style=flat-square&logo=tensorflow&logoColor=white" alt="TensorFlow.js" />
+<img src="https://img.shields.io/badge/MoveNet-155E75?style=flat-square" alt="MoveNet" />
+<img src="https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+<img src="https://img.shields.io/badge/daisyUI-0F172A?style=flat-square" alt="daisyUI" />
+
+</div>
+
+## About
 
 **A webcam push-up counter that runs entirely in your browser — no app, no sign-up, no touching your phone mid-set.**
 
-### ▶ [Try the live demo](https://lironaytek.github.io/Push-Ups/)
+<div align="center">
 
-<img width="1332" height="867" alt="Project preview" src="https://github.com/user-attachments/assets/4045c4da-3103-40af-a890-b13352d4fe6f" />
+<a href="https://lironaytek.github.io/Push-Ups/">
+  <img width="100%" alt="Push-Ups Counter project preview" src="https://github.com/user-attachments/assets/4045c4da-3103-40af-a890-b13352d4fe6f" />
+</a>
+
+**[Try the live demo](https://lironaytek.github.io/Push-Ups/)**
+
+</div>
 
 ## What it does
 
@@ -34,6 +64,7 @@ To keep the count honest, the angles are smoothed over time, keypoints below a c
 ```bash
 git clone https://github.com/LironAytek/Push-Ups.git
 cd Push-Ups
+
 # serve the folder with any static server, e.g.:
 npx serve .
 ```
@@ -45,3 +76,11 @@ A camera and a secure context (HTTPS or localhost) are required.
 I'm learning Full Stack development, and I wanted a portfolio project that solves a real problem I have: counting reps at home without breaking my form to tap a screen. This project taught me pose detection, real-time video processing in the browser, and how much tuning "simple" counting actually takes.
 
 Feedback and issues are welcome — and if it counted your reps correctly, a star is appreciated ⭐
+
+<div align="center">
+
+<sub>Built by <a href="https://github.com/LironAytek">Liron Aytek</a> — building, learning, and improving one project at a time.</sub>
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:06B6D4,50:155E75,100:0F172A&height=120&section=footer" alt="" />
+
+</div>
