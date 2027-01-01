@@ -29,7 +29,7 @@
 <div align="center">
 
 <a href="https://lironaytek.github.io/Push-Ups/">
-  <img width="100%" alt="Push-Ups Counter project preview" src="https://github.com/user-attachments/assets/4045c4da-3103-40af-a890-b13352d4fe6f" />
+  <img width="1027" height="875" alt="project-preview3" src="https://github.com/user-attachments/assets/e2fae771-983a-448c-94c6-f31b0852aebb" />
 </a>
 
 **[Try the live demo](https://lironaytek.github.io/Push-Ups/)**
