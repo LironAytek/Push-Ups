@@ -40,10 +40,10 @@ const CONFIG = {
 
   /* ---- Counting sensitivity ---- */
   // Elbow angle in degrees: 180 = arm fully straight, ~90 = bent at a right angle.
-  DOWN_ANGLE: 105,        // elbow must bend BELOW this to count as "down".
+  DOWN_ANGLE: 100,        // elbow must bend BELOW this to count as "down".
                           // Raise slightly for shallow reps; lower for deeper reps.
-  UP_ANGLE:   155,        // elbow must straighten ABOVE this to count as "up".
-  MIN_REP_MS: 500,        // ignore "reps" faster than this (blocks double counts)
+  UP_ANGLE:   160,        // elbow must straighten ABOVE this to count as "up".
+  MIN_REP_MS: 250,        // ignore "reps" faster than this (blocks double counts), lower for faster count.
   SMOOTHING_FRAMES: 6,    // average more frames to reduce noisy angle estimates
   MIN_KEYPOINT_SCORE: 0.25, // minimum confidence for shoulder, elbow and wrist
   DRAW_MIN_KEYPOINT_SCORE: 0.18, // draw faint but useful skeleton points at lower confidence
